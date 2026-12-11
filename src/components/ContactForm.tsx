@@ -28,7 +28,7 @@ export const ContactForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!turnstileToken) {
       toast.error('Please complete the security verification');
       return;
@@ -37,18 +37,9 @@ export const ContactForm: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      // Verify Turnstile token using Supabase function
-      const { error: verifyError } = await supabase.functions.invoke('verify-turnstile', {
-        body: { token: turnstileToken }
-      });
-
-      if (verifyError) {
-        throw new Error('Security verification failed');
-      }
-
-      // Submit contact form using Supabase function
+      // The contact function verifies this token server-side before inserting.
       const { error: contactError } = await supabase.functions.invoke('contact', {
-        body: formData
+        body: { ...formData, token: turnstileToken }
       });
 
       if (contactError) {
@@ -92,7 +83,7 @@ export const ContactForm: React.FC = () => {
           />
         </div>
       </div>
-      
+
       <div>
         <Label htmlFor="subject">Subject</Label>
         <Input
@@ -103,7 +94,7 @@ export const ContactForm: React.FC = () => {
           onChange={handleInputChange}
         />
       </div>
-      
+
       <div>
         <Label htmlFor="message">Message *</Label>
         <Textarea
